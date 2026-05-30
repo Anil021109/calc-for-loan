@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Eligibility Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --bg4: #1e2a42;
+    --card: #162032;
+    --border: rgba(99,130,190,0.18);
+    --border2: rgba(99,130,190,0.32);
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --accent3: #93c5fd;
+    --gold: #f59e0b;
+    --gold2: #fcd34d;
+    --green: #10b981;
+    --green2: #34d399;
+    --red: #ef4444;
+    --text: #e8edf5;
+    --text2: #94a3b8;
+    --text3: #64748b;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(59,130,246,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(245,158,11,0.08) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0f1f3d 0%, #0b1628 50%, #071020 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-left { display:flex; align-items:center; gap:16px; }
+  .logo-icon {
+    width:48px; height:48px;
+    background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:700; color:white; letter-spacing:-1px;
+  }
+  .header-title { font-family:'DM Serif Display',serif; font-size:24px; color:#e8f2ff; letter-spacing:0.3px; }
+  .header-sub { font-size:13px; color:var(--text3); margin-top:2px; }
+  .header-badge {
+    background: rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3);
+    color: var(--accent3); font-size:12px; font-weight:500;
+    padding:6px 16px; border-radius:50px;
+  }
+
+  /* TABS */
+  .tabs {
+    display:flex; gap:4px; padding:20px 40px 0;
+    border-bottom:1px solid var(--border);
+    background: var(--bg2);
+  }
+  .tab {
+    padding:12px 24px; font-size:14px; font-weight:500; cursor:pointer;
+    border:none; background:none; color:var(--text3);
+    border-bottom:2px solid transparent; margin-bottom:-1px;
+    transition:all 0.2s; border-radius:4px 4px 0 0;
+  }
+  .tab:hover { color:var(--text2); background:rgba(59,130,246,0.06); }
+  .tab.active { color:var(--accent2); border-bottom-color:var(--accent); background:rgba(59,130,246,0.1); }
+
+  /* CONTENT */
+  .content { padding:32px 40px; max-width:1300px; }
+  .section { display:none; }
+  .section.active { display:block; }
+
+  /* GRID */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius:16px;
+    padding:28px;
+  }
+  .card-title {
+    font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--text3); margin-bottom:20px; display:flex; align-items:center; gap:8px;
+  }
+  .card-title span { width:18px; height:2px; background:var(--accent); border-radius:2px; }
+
+  /* INPUTS */
+  .field { margin-bottom:18px; }
+  .field label { display:block; font-size:13px; color:var(--text2); margin-bottom:6px; font-weight:500; }
+  .field input, .field select {
+    width:100%; background:rgba(30,42,66,0.9);
+    border:1px solid var(--border2); border-radius:10px;
+    padding:11px 16px; font-size:15px; color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    transition:border-color 0.2s, box-shadow 0.2s;
+    outline:none;
+  }
+  .field input:focus, .field select:focus {
+    border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+  }
+  .field select { cursor:pointer; }
+  .field input::placeholder { color:var(--text3); }
+
+  /* METRIC CARDS */
+  .metric { background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:18px 22px; }
+  .metric-label { font-size:12px; color:var(--text3); font-weight:500; letter-spacing:0.5px; margin-bottom:6px; }
+  .metric-val { font-size:26px; font-weight:700; color:var(--text); line-height:1; }
+  .metric-val.green { color:var(--green2); }
+  .metric-val.gold { color:var(--gold2); }
+  .metric-val.blue { color:var(--accent3); }
+
+  /* RESULTS SUMMARY */
+  .results-summary {
+    background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(16,185,129,0.08));
+    border:1px solid rgba(59,130,246,0.25);
+    border-radius:16px; padding:24px 28px;
+    margin-bottom:24px;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:20px;
+  }
+  .rs-item { text-align:center; }
+  .rs-num { font-size:28px; font-weight:700; line-height:1; }
+  .rs-label { font-size:12px; color:var(--text3); margin-top:4px; }
+
+  /* BTN */
+  .btn {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color:white; border:none; border-radius:10px;
+    padding:13px 28px; font-size:15px; font-weight:600;
+    cursor:pointer; width:100%; margin-top:4px;
+    transition:all 0.2s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .btn:hover { background:linear-gradient(135deg, #1e40af, #1d4ed8); transform:translateY(-1px); box-shadow:0 8px 20px rgba(29,78,216,0.3); }
+  .btn-outline {
+    background:transparent; border:1px solid var(--border2); color:var(--text2);
+  }
+  .btn-outline:hover { background:rgba(59,130,246,0.08); color:var(--text); box-shadow:none; transform:none; }
+
+  /* BANK TABLE */
+  .bank-table { width:100%; border-collapse:collapse; }
+  .bank-table thead tr { border-bottom:2px solid var(--border2); }
+  .bank-table th {
+    font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    color:var(--text3); padding:10px 14px; text-align:left;
+  }
+  .bank-table tbody tr {
+    border-bottom:1px solid var(--border);
+    transition:background 0.15s;
+  }
+  .bank-table tbody tr:hover { background:rgba(59,130,246,0.06); }
+  .bank-table td { padding:14px 14px; font-size:14px; vertical-align:middle; }
+
+  /* BANK LOGO */
+  .bank-logo {
+    width:44px; height:44px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; letter-spacing:0.5px;
+    flex-shrink:0;
+  }
+  .bank-cell { display:flex; align-items:center; gap:12px; }
+  .bank-name-wrap .bname { font-weight:600; font-size:14px; }
+  .bank-name-wrap .btype { font-size:11px; color:var(--text3); margin-top:1px; }
+
+  /* BADGE */
+  .badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 10px; border-radius:50px; font-size:12px; font-weight:600;
+  }
+  .badge-green { background:rgba(16,185,129,0.15); color:var(--green2); border:1px solid rgba(16,185,129,0.25); }
+  .badge-red { background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.25); }
+  .badge-gold { background:rgba(245,158,11,0.15); color:var(--gold2); border:1px solid rgba(245,158,11,0.25); }
+
+  .eligible-amt { font-weight:700; color:var(--green2); font-size:15px; }
+  .na-val { color:var(--text3); font-style:italic; }
+
+  /* EMI */
+  .emi-display {
+    background:linear-gradient(135deg, #0f2040, #0a1628);
+    border:1px solid rgba(59,130,246,0.3);
+    border-radius:16px; padding:28px; text-align:center; margin-bottom:24px;
+  }
+  .emi-label { font-size:13px; color:var(--text3); letter-spacing:0.5px; }
+  .emi-amount { font-size:48px; font-weight:700; color:var(--gold2); margin:8px 0 4px; line-height:1; }
+  .emi-sub { font-size:13px; color:var(--text2); }
+
+  /* POLICY TABLE */
+  .policy-table { width:100%; border-collapse:collapse; }
+  .policy-table th { background:rgba(30,42,66,0.6); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--text3); padding:10px 12px; text-align:left; border-bottom:1px solid var(--border2); }
+  .policy-table td { padding:12px 12px; font-size:13px; border-bottom:1px solid var(--border); }
+  .policy-table tr:hover td { background:rgba(59,130,246,0.05); }
+
+  /* DIVIDER */
+  .divider { height:1px; background:var(--border); margin:24px 0; }
+
+  /* SECTION HEADER */
+  .section-head { margin-bottom:24px; }
+  .section-head h2 { font-family:'DM Serif Display',serif; font-size:22px; color:var(--text); }
+  .section-head p { font-size:14px; color:var(--text3); margin-top:4px; }
+
+  /* TOOLTIP-like info */
+  .info-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+  .info-row:last-child { border:none; }
+  .info-key { font-size:13px; color:var(--text2); }
+  .info-val { font-size:14px; font-weight:600; color:var(--text); }
+  .info-val.highlight { color:var(--gold2); }
+
+  /* PROGRESS BAR */
+  .progress-bg { height:6px; background:var(--bg4); border-radius:3px; overflow:hidden; margin-top:8px; }
+  .progress-fill { height:100%; background:linear-gradient(90deg, var(--accent), var(--green2)); border-radius:3px; transition:width 0.6s ease; }
+
+  /* AMORTIZATION */
+  .amort-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .amort-table th { background:rgba(30,42,66,0.8); color:var(--text3); font-size:11px; letter-spacing:0.8px; text-transform:uppercase; font-weight:600; padding:9px 12px; border-bottom:1px solid var(--border2); text-align:right; }
+  .amort-table th:first-child { text-align:left; }
+  .amort-table td { padding:8px 12px; border-bottom:1px solid rgba(99,130,190,0.08); text-align:right; color:var(--text2); }
+  .amort-table td:first-child { text-align:left; color:var(--text); font-weight:500; }
+  .amort-table tr:hover td { background:rgba(59,130,246,0.05); }
+
+  /* SCROLLABLE */
+  .scroll-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  .scroll-wrap::-webkit-scrollbar { height:5px; }
+  .scroll-wrap::-webkit-scrollbar-track { background:var(--bg3); }
+  .scroll-wrap::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+
+  .disclaimer { font-size:11px; color:var(--text3); margin-top:20px; line-height:1.6; padding:14px 18px; background:rgba(30,42,66,0.5); border-radius:8px; border-left:3px solid var(--accent); }
+
+  @media (max-width:900px) {
+    .header { padding:20px; }
+    .content { padding:20px; }
+    .tabs { padding:16px 20px 0; overflow-x:auto; }
+    .grid2, .grid3 { grid-template-columns:1fr; }
+    .results-summary { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ HEADER ══════════════════════════════ -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-icon">₹</div>
+    <div>
+      <div class="header-title">Loan Eligibility Calculator</div>
+      <div class="header-sub">FOIR-Based · Multi-Bank · BT &amp; Fresh Case</div>
+    </div>
+  </div>
+  <div class="header-badge">10 Banks · Live Calc</div>
+</div>
+
+<!-- ══════════════════════════════ TABS ══════════════════════════════ -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('foir')">📊 FOIR Calculator</button>
+  <button class="tab" onclick="showTab('bt')">🏦 BT Bank Eligibility</button>
+  <button class="tab" onclick="showTab('emi')">💳 EMI Calculator</button>
+  <button class="tab" onclick="showTab('policy')">📋 Policy Reference</button>
+</div>
+
+<!-- ══════════════════════════════ MAIN CONTENT ══════════════════════════════ -->
+<div class="content">
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ TAB 1: FOIR CALCULATOR ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <div class="section active" id="tab-foir">
+    <div class="section-head">
+      <h2>FOIR Eligibility Calculator</h2>
+      <p>Fixed Obligation to Income Ratio — BT Case vs Fresh Case comparison</p>
+    </div>
+
+    <div class="grid2" style="margin-bottom:24px;">
+      <!-- Inputs Card -->
+      <div class="card">
+        <div class="card-title"><span></span> Income &amp; Obligations</div>
+
+        <div class="field">
+          <label>Monthly Salary / Income (₹)</label>
+          <input type="number" id="f_salary" value="100000" placeholder="e.g. 100000" oninput="calcFOIR()">
+        </div>
+        <div class="field">
+          <label>FOIR (%) — Max allowed by lender</label>
+          <input type="number" id="f_foir" value="70" min="30" max="90" placeholder="70" oninput="calcFOIR()">
+        </div>
+
+        <div class="divider"></div>
+        <div class="card-title"><span></span> Existing Obligations</div>
+
+        <div class="field">
+          <label>Home Loan EMI (₹)</label>
+          <input type="number" id="f_home" value="0" oninput="calcFOIR()">
+        </div>
+        <div class="field">
+          <label>Personal Loan EMI (₹)</label>
+          <input type="number" id="f_pl" value="12000" oninput="calcFOIR()">
+        </div>
+        <div class="field">
+          <label>Credit Card Outstanding (₹) — BT case full; Fresh = 5%</label>
+          <input type="number" id="f_cc" value="35000" oninput="calcFOIR()">
+        </div>
+        <div class="field">
+          <label>Auto Loan EMI (₹)</label>
+          <input type="number" id="f_auto" value="0" oninput="calcFOIR()">
+        </div>
+        <div class="field">
+          <label>Gold Loan EMI (₹)</label>
+          <input type="number" id="f_gold" value="0" oninput="calcFOIR()">
+        </div>
+        <div class="field">
+          <label>Other EMI (₹)</label>
+          <input type="number" id="f_other" value="0" oninput="calcFOIR()">
+        </div>
+        <div class="field">
+          <label>EMI per ₹1 Lakh (for loan tenure)</label>
+          <input type="number" id="f_emipl" value="2110" oninput="calcFOIR()">
+        </div>
+      </div>
+
+      <!-- Results Card -->
+      <div>
+        <div class="grid2" style="margin-bottom:16px;">
+          <div class="metric">
+            <div class="metric-label">Eligible EMI Capacity</div>
+            <div class="metric-val blue" id="r_capacity">₹70,000</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">FOIR Used (%)</div>
+            <div class="metric-val gold" id="r_foirpct">70%</div>
+          </div>
+        </div>
+
+        <!-- BT Case -->
+        <div class="card" style="margin-bottom:16px; border-color:rgba(59,130,246,0.3);">
+          <div class="card-title" style="color:var(--accent2);"><span style="background:var(--accent)"></span> BT Case</div>
+          <div class="info-row">
+            <span class="info-key">Total Monthly Obligations</span>
+            <span class="info-val" id="bt_oblig">₹47,000</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">CC Outstanding (Full, BT)</span>
+            <span class="info-val" id="bt_cc">₹35,000</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Balance Eligibility</span>
+            <span class="info-val highlight" id="bt_bal">₹23,000</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Loan Eligibility</span>
+            <span class="info-val" style="color:var(--green2); font-size:20px;" id="bt_loan">₹10.90 L</span>
+          </div>
+          <div class="progress-bg"><div class="progress-fill" id="bt_bar" style="width:40%;"></div></div>
+          <div style="font-size:11px; color:var(--text3); margin-top:6px;">Balance utilisation of eligible EMI capacity</div>
+        </div>
+
+        <!-- Fresh Case -->
+        <div class="card" style="border-color:rgba(16,185,129,0.3);">
+          <div class="card-title" style="color:var(--green2);"><span style="background:var(--green)"></span> Fresh Case</div>
+          <div class="info-row">
+            <span class="info-key">CC Outstanding 5% (Fresh)</span>
+            <span class="info-val" id="fr_cc5">₹1,750</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Total Monthly Obligations</span>
+            <span class="info-val" id="fr_oblig">₹13,750</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Balance Eligibility</span>
+            <span class="info-val highlight" id="fr_bal">₹56,250</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Loan Eligibility</span>
+            <span class="info-val" style="color:var(--green2); font-size:20px;" id="fr_loan">₹26.66 L</span>
+          </div>
+          <div class="progress-bg"><div class="progress-fill" id="fr_bar" style="width:80%; background:linear-gradient(90deg, var(--green),var(--accent2))"></div></div>
+          <div style="font-size:11px; color:var(--text3); margin-top:6px;">Balance utilisation of eligible EMI capacity</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      🔵 Blue inputs are editable. ⚫ Black values are calculated formulas. &nbsp;|&nbsp;
+      BT Case: Full credit card outstanding counted. Fresh Case: Only 5% of credit card outstanding counted per RBI guidelines.
+    </div>
+  </div>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ TAB 2: BT BANK ELIGIBILITY ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <div class="section" id="tab-bt">
+    <div class="section-head">
+      <h2>BT Loan Eligibility — Bank-wise</h2>
+      <p>Applicant profile matched against 10 lender policies. Sorted by eligible amount.</p>
+    </div>
+
+    <!-- Profile Inputs -->
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-title"><span></span> Applicant Profile</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:16px;">
+        <div class="field" style="margin:0">
+          <label>Monthly Salary (₹)</label>
+          <input type="number" id="bt_salary" value="100000" oninput="calcBankElig()">
+        </div>
+        <div class="field" style="margin:0">
+          <label>Age (Years)</label>
+          <input type="number" id="bt_age" value="35" min="18" max="65" oninput="calcBankElig()">
+        </div>
+        <div class="field" style="margin:0">
+          <label>CIBIL Score</label>
+          <input type="number" id="bt_cibil" value="780" min="300" max="900" oninput="calcBankElig()">
+        </div>
+        <div class="field" style="margin:0">
+          <label>Work Experience (Yrs)</label>
+          <input type="number" id="bt_exp" value="3" oninput="calcBankElig()">
+        </div>
+        <div class="field" style="margin:0">
+          <label>Existing Obligations (₹/mo)</label>
+          <input type="number" id="bt_oblig_in" value="10000" oninput="calcBankElig()">
+        </div>
+        <div class="field" style="margin:0">
+          <label>Company Category</label>
+          <select id="bt_cat" onchange="calcBankElig()">
+            <option value="A">Cat A</option>
+            <option value="B">Cat B</option>
+            <option value="C">Cat C</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0">
+          <label>Enquiries (last 30 days)</label>
+          <input type="number" id="bt_enq" value="2" min="0" oninput="calcBankElig()">
+        </div>
+        <div class="field" style="margin:0">
+          <label>NTC Profile?</label>
+          <select id="bt_ntc" onchange="calcBankElig()">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="results-summary" id="bt_summary">
+      <div class="rs-item">
+        <div class="rs-num" id="rs_eligible" style="color:var(--green2);">10</div>
+        <div class="rs-label">Eligible Banks</div>
+      </div>
+      <div class="rs-item">
+        <div class="rs-num" id="rs_foir" style="color:var(--accent2);">10.0%</div>
+        <div class="rs-label">Current FOIR</div>
+      </div>
+      <div class="rs-item">
+        <div class="rs-num" id="rs_best_roi" style="color:var(--gold2);">—</div>
+        <div class="rs-label">Best ROI Available</div>
+      </div>
+      <div class="rs-item">
+        <div class="rs-num" id="rs_max_loan" style="color:var(--text);">—</div>
+        <div class="rs-label">Max Loan Available</div>
+      </div>
+    </div>
+
+    <!-- Bank Table -->
+    <div class="scroll-wrap">
+      <table class="bank-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Bank</th>
+            <th>Status</th>
+            <th>CIBIL Min</th>
+            <th>Salary Min</th>
+            <th>ROI Range</th>
+            <th>FOIR</th>
+            <th>Max Loan</th>
+            <th>Eligible Amt</th>
+            <th>Tenure</th>
+            <th>PF Range</th>
+            <th>Foreclosure</th>
+          </tr>
+        </thead>
+        <tbody id="bt_tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="disclaimer" style="margin-top:20px;">
+      ⚡ Salary and Obligations auto-linked from FOIR Eligibility Calc sheet. &nbsp;✓ ELIGIBLE = meets all policy criteria.
+      Eligible Amt = FOIR-based max loan estimate.
+    </div>
+  </div>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ TAB 3: EMI CALCULATOR ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <div class="section" id="tab-emi">
+    <div class="section-head">
+      <h2>EMI Calculator</h2>
+      <p>Loan amount auto-filled from FOIR Eligibility Calc (BT Case)</p>
+    </div>
+
+    <div class="grid2">
+      <!-- Inputs -->
+      <div class="card">
+        <div class="card-title"><span></span> Loan Parameters</div>
+        <div class="field">
+          <label>Loan Amount (₹)</label>
+          <input type="number" id="e_loan" value="1090047" oninput="calcEMI()">
+        </div>
+        <div class="field">
+          <label>Annual ROI (%)</label>
+          <input type="number" id="e_roi" value="12" step="0.01" oninput="calcEMI()">
+        </div>
+        <div class="field">
+          <label>Tenure (Months)</label>
+          <input type="number" id="e_tenure" value="60" min="6" max="360" oninput="calcEMI()">
+        </div>
+        <div class="field">
+          <label>Processing Fee (%)</label>
+          <input type="number" id="e_pf" value="1.5" step="0.01" oninput="calcEMI()">
+        </div>
+        <div class="field">
+          <label>Insurance (%)</label>
+          <input type="number" id="e_ins" value="1" step="0.01" oninput="calcEMI()">
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div>
+        <div class="emi-display">
+          <div class="emi-label">Monthly EMI</div>
+          <div class="emi-amount" id="e_emi">₹24,248</div>
+          <div class="emi-sub" id="e_emi_sub">for 60 months at 12% p.a.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span></span> Cost Breakdown</div>
+          <div class="info-row">
+            <span class="info-key">Loan Amount</span>
+            <span class="info-val" id="eo_loan">₹10,90,047</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Total Interest Payable</span>
+            <span class="info-val" style="color:#f87171;" id="eo_int">₹3,64,833</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Total Amount Payable</span>
+            <span class="info-val" id="eo_total">₹14,54,880</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Processing Fee (₹)</span>
+            <span class="info-val" id="eo_pf">₹16,351</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Insurance Amount (₹)</span>
+            <span class="info-val" id="eo_ins">₹10,900</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Total Upfront Cost</span>
+            <span class="info-val highlight" id="eo_upfront">₹27,251</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Net Disbursement</span>
+            <span class="info-val" style="color:var(--green2);" id="eo_net">₹10,62,796</span>
+          </div>
+          <div class="info-row" style="border:none;">
+            <span class="info-key">Effective Annual Cost</span>
+            <span class="info-val" id="eo_eac">Calculating…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Amortization Schedule -->
+    <div class="card" style="margin-top:24px;">
+      <div class="card-title"><span></span> Amortization Schedule (Year-wise Summary)</div>
+      <div class="scroll-wrap" style="border:none;">
+        <table class="amort-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Year</th>
+              <th>Opening Balance</th>
+              <th>Principal Paid</th>
+              <th>Interest Paid</th>
+              <th>Total Paid</th>
+              <th>Closing Balance</th>
+            </tr>
+          </thead>
+          <tbody id="amort_body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="disclaimer" style="margin-top:16px;">
+      🔵 Blue = Input (edit freely) &nbsp;🟢 Green = Auto-linked from FOIR Sheet &nbsp;⚫ Black = Formula output.
+      Effective Annual Cost (EAC) is approximated using XIRR methodology.
+    </div>
+  </div>
+
+  <!-- ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ TAB 4: POLICY REFERENCE ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -->
+  <div class="section" id="tab-policy">
+    <div class="section-head">
+      <h2>Bank Policy Reference</h2>
+      <p>All 10 lenders — detailed eligibility criteria, limits &amp; terms</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:20px;" id="policy_cards"></div>
+
+    <div class="disclaimer" style="margin-top:24px;">
+      * ABFL: up to ₹65L for Cat A+ with salary ≥₹2.5L &amp; CIBIL ≥755. &nbsp;|&nbsp;
+      SC = Scorecard-based (no hard CIBIL floor). &nbsp;|&nbsp;
+      Enq 999 = no hard limit.
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// BANK DATA
+// ═══════════════════════════════════════════════════════════════
+const BANKS = [
+  {
+    rank:1, name:"Axis Finance", type:"NBFC",
+    logo:{bg:"#c62828", text:"#fff", abbr:"AXF"},
+    cibil:700, salaryMin:40000, salaryMinBT:40000,
+    roiRange:"13.0–21.0%", foir:0.75, maxLoan:5000000,
+    tenure:7, pf:"1.25–2.25%", fore:"After 12 EMI, 4%+GST",
+    minAge:23, maxEnq:6, ntcOk:true, ntcMaxLoan:700000,
+    unlistedOk:false, scorecard:false
+  },
+  {
+    rank:2, name:"Poonawalla Fincorp", type:"NBFC",
+    logo:{bg:"#1565c0", text:"#fff", abbr:"PFL"},
+    cibil:700, salaryMin:75000, salaryMinBT:75000,
+    roiRange:"12.25–19.0%", foir:0.75, maxLoan:6000000,
+    tenure:7, pf:"0.99–3%", fore:"After 6M, ~8%+GST",
+    minAge:21, maxEnq:9, ntcOk:false, ntcMaxLoan:0,
+    unlistedOk:false, scorecard:false
+  },
+  {
+    rank:3, name:"L&T Finance", type:"NBFC",
+    logo:{bg:"#e65100", text:"#fff", abbr:"LTF"},
+    cibil:720, salaryMin:25000, salaryMinBT:25000,
+    roiRange:"11.5–16.5%", foir:0.80, maxLoan:3000000,
+    tenure:6, pf:"1.5–2.5%", fore:"After 6 EMI, 5%+GST",
+    minAge:21, maxEnq:12, ntcOk:true, ntcMaxLoan:1000000,
+    unlistedOk:false, scorecard:false
+  },
+  {
+    rank:4, name:"ABFL", type:"NBFC",
+    logo:{bg:"#e53935", text:"#fff", abbr:"ABF"},
+    cibil:700, salaryMin:45000, salaryMinBT:45000,
+    roiRange:"12.99–16.99%", foir:0.75, maxLoan:6500000,
+    tenure:7, pf:"1–2.5%", fore:"After 12M, 5%+GST",
+    minAge:23, maxEnq:5, ntcOk:true, ntcMaxLoan:500000,
+    unlistedOk:true, scorecard:false
+  },
+  {
+    rank:5, name:"Cholamandalam", type:"NBFC",
+    logo:{bg:"#6a1b9a", text:"#fff", abbr:"CHO"},
+    cibil:675, salaryMin:25000, salaryMinBT:25000,
+    roiRange:"15.75–18.25%", foir:0.70, maxLoan:3000000,
+    tenure:7, pf:"2%+", fore:"After 12M, 4.5%+GST",
+    minAge:21, maxEnq:5, ntcOk:true, ntcMaxLoan:1000000,
+    unlistedOk:false, scorecard:false
+  },
+  {
+    rank:6, name:"ICICI Bank", type:"Bank",
+    logo:{bg:"#f57f17", text:"#fff", abbr:"ICICI"},
+    cibil:725, salaryMin:50000, salaryMinBT:50000,
+    roiRange:"9.99–12.5%", foir:0.70, maxLoan:10000000,
+    tenure:6, pf:"₹4999–10990", fore:"After 1M; 3%<2yr, Nil",
+    minAge:21, maxEnq:5, ntcOk:true, ntcMaxLoan:1000000,
+    unlistedOk:true, scorecard:false
+  },
+  {
+    rank:7, name:"Kotak Bank", type:"Bank",
+    logo:{bg:"#e53935", text:"#fff", abbr:"KOT"},
+    cibil:700, salaryMin:25000, salaryMinBT:25000,
+    roiRange:"9.97–18.0%", foir:0.70, maxLoan:6500000,
+    tenure:6, pf:"1–2%", fore:"After 1M, 5%+GST",
+    minAge:21, maxEnq:3, ntcOk:true, ntcMaxLoan:500000,
+    unlistedOk:false, scorecard:false
+  },
+  {
+    rank:8, name:"SMFG India", type:"NBFC",
+    logo:{bg:"#004d99", text:"#fff", abbr:"SMFG"},
+    cibil:null, salaryMin:25000, salaryMinBT:25000,
+    roiRange:"17.0–26.0%", foir:0.70, maxLoan:3000000,
+    tenure:5, pf:"1.5–2.5%", fore:"After 1 EMI, 5%+GST",
+    minAge:21, maxEnq:999, ntcOk:true, ntcMaxLoan:9999999,
+    unlistedOk:true, scorecard:true
+  },
+  {
+    rank:9, name:"Muthoot Finance", type:"NBFC",
+    logo:{bg:"#1b5e20", text:"#fff", abbr:"MUT"},
+    cibil:675, salaryMin:25000, salaryMinBT:25000,
+    roiRange:"19.0–25.0%", foir:0.75, maxLoan:2000000,
+    tenure:6, pf:"3–3.5%", fore:"After 9M, 6%+GST",
+    minAge:23, maxEnq:8, ntcOk:true, ntcMaxLoan:500000,
+    unlistedOk:false, scorecard:false
+  },
+  {
+    rank:10, name:"TATA Capital", type:"NBFC",
+    logo:{bg:"#1a237e", text:"#fff", abbr:"TATA"},
+    cibil:725, salaryMin:20000, salaryMinBT:20000,
+    roiRange:"10.99–18.0%", foir:0.75, maxLoan:5000000,
+    tenure:6, pf:"0.5–2%", fore:"After 1yr, 4.5%+GST",
+    minAge:21, maxEnq:7, ntcOk:true, ntcMaxLoan:9999999,
+    unlistedOk:true, scorecard:false
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+const fmtL = (n) => '₹' + (n/100000).toFixed(2) + ' L';
+const fmtCr = (n) => n >= 10000000 ? '₹' + (n/10000000).toFixed(2) + ' Cr' : fmtL(n);
+const get = id => parseFloat(document.getElementById(id).value) || 0;
+const getStr = id => document.getElementById(id).value;
+
+// ═══════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB 1: FOIR CALC
+// ═══════════════════════════════════════════════════════════════
+function calcFOIR() {
+  const salary = get('f_salary');
+  const foirPct = get('f_foir') / 100;
+  const emipl = get('f_emipl');
+
+  const eligCapacity = salary * foirPct;
+  const home = get('f_home'), pl = get('f_pl'), cc = get('f_cc');
+  const auto = get('f_auto'), gld = get('f_gold'), other = get('f_other');
+  const cc5 = cc * 0.05;
+
+  // BT: CC counted in full
+  const btOblig = home + pl + cc + auto + gld + other;
+  const btBal = Math.max(0, eligCapacity - btOblig);
+  const btLoan = emipl > 0 ? (btBal / emipl) * 100000 : 0;
+
+  // Fresh: CC @ 5%
+  const frOblig = home + pl + cc5 + auto + gld + other;
+  const frBal = Math.max(0, eligCapacity - frOblig);
+  const frLoan = emipl > 0 ? (frBal / emipl) * 100000 : 0;
+
+  document.getElementById('r_capacity').textContent = fmt(eligCapacity);
+  document.getElementById('r_foirpct').textContent = (foirPct * 100).toFixed(0) + '%';
+
+  document.getElementById('bt_oblig').textContent = fmt(btOblig);
+  document.getElementById('bt_cc').textContent = fmt(cc);
+  document.getElementById('bt_bal').textContent = fmt(btBal);
+  document.getElementById('bt_loan').textContent = fmtL(btLoan);
+  document.getElementById('bt_bar').style.width = Math.min(100, eligCapacity > 0 ? (btBal/eligCapacity)*100 : 0) + '%';
+
+  document.getElementById('fr_cc5').textContent = fmt(cc5);
+  document.getElementById('fr_oblig').textContent = fmt(frOblig);
+  document.getElementById('fr_bal').textContent = fmt(frBal);
+  document.getElementById('fr_loan').textContent = fmtL(frLoan);
+  document.getElementById('fr_bar').style.width = Math.min(100, eligCapacity > 0 ? (frBal/eligCapacity)*100 : 0) + '%';
+
+  // Sync to EMI tab
+  document.getElementById('e_loan').value = Math.round(btLoan);
+  calcEMI();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB 2: BANK ELIGIBILITY
+// ═══════════════════════════════════════════════════════════════
+function bankLogo(b) {
+  return `<div class="bank-logo" style="background:${b.logo.bg};color:${b.logo.text};">${b.logo.abbr}</div>`;
+}
+
+function calcBankElig() {
+  const salary = get('bt_salary');
+  const age = get('bt_age');
+  const cibil = get('bt_cibil');
+  const exp = get('bt_exp');
+  const oblig = get('bt_oblig_in');
+  const enq = get('bt_enq');
+  const ntc = getStr('bt_ntc');
+  const cat = getStr('bt_cat');
+
+  const foir = salary > 0 ? oblig / salary : 0;
+
+  let rows = BANKS.map(b => {
+    let eligible = true;
+    let reason = "All criteria met";
+    let reasons = [];
+
+    if (!b.scorecard && cibil < b.cibil) { eligible = false; reasons.push(`CIBIL ${cibil} < min ${b.cibil}`); }
+    if (salary < b.salaryMin) { eligible = false; reasons.push(`Salary < ₹${b.salaryMin.toLocaleString('en-IN')}`); }
+    if (age < b.minAge) { eligible = false; reasons.push(`Age ${age} < min ${b.minAge}`); }
+    if (enq > b.maxEnq && b.maxEnq < 999) { eligible = false; reasons.push(`Enquiries ${enq} > max ${b.maxEnq}`); }
+    if (ntc === 'Yes' && !b.ntcOk) { eligible = false; reasons.push("NTC not allowed"); }
+
+    if (!eligible) reason = reasons.join("; ");
+
+    let maxElig = 0;
+    if (eligible) {
+      const availEMI = salary * b.foir - oblig;
+      if (availEMI > 0) {
+        const roi = parseFloat(b.roiRange.split('–')[0]) / 100;
+        const n = b.tenure * 12;
+        const r = roi / 12;
+        const emiPerUnit = r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+        const maxByFoir = availEMI / emiPerUnit;
+        maxElig = Math.min(maxByFoir, b.maxLoan);
+        if (ntc === 'Yes' && b.ntcOk) maxElig = Math.min(maxElig, b.ntcMaxLoan);
+      }
+    }
+
+    return { ...b, eligible, reason, maxElig };
+  });
+
+  // Sort eligible first, then by eligible amount
+  rows.sort((a,b) => {
+    if (a.eligible && !b.eligible) return -1;
+    if (!a.eligible && b.eligible) return 1;
+    return b.maxElig - a.maxElig;
+  });
+
+  const eligibleCount = rows.filter(r => r.eligible).length;
+  document.getElementById('rs_eligible').textContent = eligibleCount + ' / ' + BANKS.length;
+  document.getElementById('rs_foir').textContent = (foir * 100).toFixed(1) + '%';
+
+  // Best ROI (lowest lower bound among eligible)
+  const eligRois = rows.filter(r => r.eligible).map(r => parseFloat(r.roiRange));
+  if (eligRois.length) {
+    document.getElementById('rs_best_roi').textContent = Math.min(...eligRois).toFixed(2) + '%';
+  }
+  const maxLoan = rows.filter(r => r.eligible).reduce((m,r) => Math.max(m, r.maxElig),0);
+  document.getElementById('rs_max_loan').textContent = maxLoan > 0 ? fmtCr(maxLoan) : '—';
+
+  const tbody = document.getElementById('bt_tbody');
+  tbody.innerHTML = rows.map((r, i) => {
+    const statusBadge = r.eligible
+      ? `<span class="badge badge-green">✓ Eligible</span>`
+      : `<span class="badge badge-red">✗ Ineligible</span>`;
+    const cibilDisp = r.scorecard ? '<span class="badge badge-gold">Scorecard</span>' : r.cibil;
+    const amtDisp = r.eligible && r.maxElig > 0
+      ? `<span class="eligible-amt">${fmtCr(r.maxElig)}</span>`
+      : `<span class="na-val">${r.reason}</span>`;
+    return `
+    <tr>
+      <td style="color:var(--text3); font-weight:600;">${i+1}</td>
+      <td>
+        <div class="bank-cell">
+          ${bankLogo(r)}
+          <div class="bank-name-wrap">
+            <div class="bname">${r.name}</div>
+            <div class="btype">${r.type}</div>
+          </div>
+        </div>
+      </td>
+      <td>${statusBadge}</td>
+      <td>${cibilDisp}</td>
+      <td>₹${r.salaryMin.toLocaleString('en-IN')}</td>
+      <td style="color:var(--accent3); font-weight:500;">${r.roiRange}</td>
+      <td>${(r.foir*100).toFixed(0)}%</td>
+      <td>${fmtCr(r.maxLoan)}</td>
+      <td>${amtDisp}</td>
+      <td>${r.tenure} Yr</td>
+      <td style="color:var(--text2);">${r.pf}</td>
+      <td style="color:var(--text3); font-size:12px;">${r.fore}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB 3: EMI CALCULATOR
+// ═══════════════════════════════════════════════════════════════
+function calcEMI() {
+  const loan = get('e_loan');
+  const roiAnn = get('e_roi');
+  const tenure = get('e_tenure');
+  const pfPct = get('e_pf') / 100;
+  const insPct = get('e_ins') / 100;
+
+  const r = roiAnn / 1200;
+  let emi = 0;
+  if (r > 0) {
+    emi = loan * r * Math.pow(1+r, tenure) / (Math.pow(1+r, tenure) - 1);
+  } else {
+    emi = loan / tenure;
+  }
+
+  const totalPayable = emi * tenure;
+  const totalInt = totalPayable - loan;
+  const pfAmt = loan * pfPct;
+  const insAmt = loan * insPct;
+  const totalUpfront = pfAmt + insAmt;
+  const netDisb = loan - totalUpfront;
+
+  document.getElementById('e_emi').textContent = fmt(emi);
+  document.getElementById('e_emi_sub').textContent = `for ${tenure} months at ${roiAnn}% p.a.`;
+  document.getElementById('eo_loan').textContent = fmt(loan);
+  document.getElementById('eo_int').textContent = fmt(totalInt);
+  document.getElementById('eo_total').textContent = fmt(totalPayable);
+  document.getElementById('eo_pf').textContent = fmt(pfAmt);
+  document.getElementById('eo_ins').textContent = fmt(insAmt);
+  document.getElementById('eo_upfront').textContent = fmt(totalUpfront);
+  document.getElementById('eo_net').textContent = fmt(netDisb);
+
+  // Approx EAC via Newton's method (XIRR)
+  const eac = approxEAC(loan, emi, tenure, totalUpfront);
+  document.getElementById('eo_eac').textContent = isFinite(eac) ? (eac * 100).toFixed(2) + '%' : 'N/A';
+
+  // Amortization
+  buildAmort(loan, emi, r, tenure);
+}
+
+function approxEAC(loan, emi, n, costs) {
+  // XIRR: initial cf = -(loan - costs), then +emi each month
+  // Approximate using internal monthly rate
+  const net = loan - costs;
+  if (net <= 0 || emi <= 0) return 0;
+  let r = 0.01;
+  for (let i = 0; i < 100; i++) {
+    const pv = emi * (1 - Math.pow(1+r,-n)) / r;
+    const f = pv - net;
+    const df = emi * (Math.pow(1+r,-n) * n / r - (1-Math.pow(1+r,-n))/(r*r));
+    r = r - f/df;
+    if (Math.abs(f) < 0.01) break;
+  }
+  return Math.pow(1+r, 12) - 1;
+}
+
+function buildAmort(loan, emi, r, tenure) {
+  let bal = loan;
+  let yearData = {};
+  for (let m = 1; m <= tenure; m++) {
+    const intM = bal * r;
+    const prinM = Math.min(emi - intM, bal);
+    bal = Math.max(0, bal - prinM);
+    const yr = Math.ceil(m / 12);
+    if (!yearData[yr]) yearData[yr] = { open: m === 1 ? loan : null, prin:0, int:0, total:0, close:0 };
+    if (!yearData[yr].open && m === (yr-1)*12+1) yearData[yr].open = bal + prinM;
+    yearData[yr].prin += prinM;
+    yearData[yr].int += intM;
+    yearData[yr].total += emi;
+    yearData[yr].close = bal;
+  }
+
+  const body = document.getElementById('amort_body');
+  body.innerHTML = Object.entries(yearData).map(([yr, d]) => `
+    <tr>
+      <td>Year ${yr}</td>
+      <td style="color:var(--text2);">${fmt(d.open || 0)}</td>
+      <td style="color:var(--green2);">${fmt(d.prin)}</td>
+      <td style="color:#f87171;">${fmt(d.int)}</td>
+      <td>${fmt(d.total)}</td>
+      <td>${fmt(d.close)}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB 4: POLICY CARDS
+// ═══════════════════════════════════════════════════════════════
+function buildPolicyCards() {
+  const policyData = [
+    { name:"Axis Finance",      type:"NBFC", color:"#c62828", abbr:"AXF",   minAge:23, cibil:700,  salGen:"₹36,000", roi:"13–21%",     maxLoan:"₹50L",   foir:"75%", tenure:"7 Yr", ntc:"Yes (≤7L)",   maxEnq:6,   unlisted:"No"  },
+    { name:"Poonawalla Fincorp",type:"NBFC", color:"#1565c0", abbr:"PFL",   minAge:21, cibil:700,  salGen:"₹30,000", roi:"12.25–19%",  maxLoan:"₹60L",   foir:"75%", tenure:"7 Yr", ntc:"No",           maxEnq:9,   unlisted:"No"  },
+    { name:"L&T Finance",       type:"NBFC", color:"#e65100", abbr:"LTF",   minAge:21, cibil:720,  salGen:"₹25,000", roi:"11.5–16.5%", maxLoan:"₹30L",   foir:"80%", tenure:"6 Yr", ntc:"Yes (≤10L)",  maxEnq:12,  unlisted:"No"  },
+    { name:"ABFL",              type:"NBFC", color:"#e53935", abbr:"ABF",   minAge:23, cibil:700,  salGen:"₹45,000", roi:"12.99–17%",  maxLoan:"₹65L*",  foir:"75%", tenure:"7 Yr", ntc:"Yes (≤5L)",   maxEnq:5,   unlisted:"Yes" },
+    { name:"Cholamandalam",     type:"NBFC", color:"#6a1b9a", abbr:"CHO",   minAge:21, cibil:675,  salGen:"₹25,000", roi:"15.75–18.25%",maxLoan:"₹30L",  foir:"70%", tenure:"7 Yr", ntc:"Yes (≤10L)",  maxEnq:5,   unlisted:"No"  },
+    { name:"ICICI Bank",        type:"Bank", color:"#f57f17", abbr:"ICICI", minAge:21, cibil:725,  salGen:"₹50,000", roi:"9.99–12.5%", maxLoan:"₹1 Cr",  foir:"70%", tenure:"6 Yr", ntc:"Yes (≤10L)",  maxEnq:5,   unlisted:"Yes" },
+    { name:"Kotak Bank",        type:"Bank", color:"#b71c1c", abbr:"KOT",   minAge:21, cibil:700,  salGen:"₹25,000", roi:"9.97–18%",   maxLoan:"₹65L",   foir:"70%", tenure:"6 Yr", ntc:"Yes (≤5L)",   maxEnq:3,   unlisted:"No"  },
+    { name:"SMFG India",        type:"NBFC", color:"#004d99", abbr:"SMFG",  minAge:21, cibil:"SC", salGen:"₹25,000", roi:"17–26%",     maxLoan:"₹30L",   foir:"70%", tenure:"5 Yr", ntc:"Yes",          maxEnq:999, unlisted:"Yes" },
+    { name:"Muthoot Finance",   type:"NBFC", color:"#1b5e20", abbr:"MUT",   minAge:23, cibil:675,  salGen:"₹25,000", roi:"19–25%",     maxLoan:"₹20L",   foir:"75%", tenure:"6 Yr", ntc:"Yes (≤5L)",   maxEnq:8,   unlisted:"No"  },
+    { name:"TATA Capital",      type:"NBFC", color:"#1a237e", abbr:"TATA",  minAge:21, cibil:725,  salGen:"₹20,000", roi:"10.99–18%",  maxLoan:"₹50L",   foir:"75%", tenure:"6 Yr", ntc:"Yes",          maxEnq:7,   unlisted:"Yes" },
+  ];
+
+  document.getElementById('policy_cards').innerHTML = policyData.map(p => `
+    <div class="card" style="border-color:${p.color}30;">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+        <div class="bank-logo" style="background:${p.color}; color:#fff; width:50px; height:50px; font-size:12px;">${p.abbr}</div>
+        <div>
+          <div style="font-weight:700; font-size:16px;">${p.name}</div>
+          <span class="badge ${p.type==='Bank'?'badge-gold':'badge-green'}" style="font-size:11px; margin-top:4px;">${p.type}</span>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Min CIBIL</span>
+        <span class="info-val">${p.cibil === 'SC' ? '<span class="badge badge-gold" style="font-size:11px;">Scorecard</span>' : p.cibil}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Min Salary</span>
+        <span class="info-val">${p.salGen}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">ROI Range</span>
+        <span class="info-val" style="color:var(--accent2);">${p.roi}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Max Loan</span>
+        <span class="info-val" style="color:var(--green2);">${p.maxLoan}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">FOIR Limit</span>
+        <span class="info-val">${p.foir}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Max Tenure</span>
+        <span class="info-val">${p.tenure}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Min Age</span>
+        <span class="info-val">${p.minAge} yrs</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">NTC Allowed</span>
+        <span class="info-val">${p.ntc}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Max Enq/30d</span>
+        <span class="info-val">${p.maxEnq === 999 ? 'No limit' : p.maxEnq}</span>
+      </div>
+      <div class="info-row" style="border:none;">
+        <span class="info-key">Unlisted OK</span>
+        <span class="info-val ${p.unlisted==='Yes'?'green':''}">${p.unlisted}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+calcFOIR();
+calcBankElig();
+calcEMI();
+buildPolicyCards();
+</script>
+</body>
+</html>
